@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+{% block title %}Analytics Dashboard — AgileAI{% endblock %}
+
+{% block styles %}
+<style>
+  .ml-badge {
+    background: #f5f3ff;
+    color: var(--accent-5);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.75rem;
+  }
+  
+  .stat-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  
+  .stat-number {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+  
+  .stat-label {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+  
+  .charts-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  
+  .chart-card {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .chart-title {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+  }
+  
+  .chart-wrapper {
+    flex: 1;
+    position: relative;
+    min-height: 250px;
+  }
+  
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 60% 40%;
+    gap: 1.5rem;
+  }
+
+  .leaderboard-table th {
+    background: transparent;
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .rank-row-1 { box-shadow: inset 3px 0 0 #f59e0b; }
+  
+  .score-bar-bg {
+    background: #f1f5f9;
+    height: 6px;
+    border-radius: 999px;
+    width: 60px;
+    display: inline-block;
+    margin-right: 8px;
+  }
+  .score-bar-fill {
+    background: var(--primary);
+    height: 100%;
+    border-radius: 999px;
+  }
+  
+  .bug-intelligence {
+    text-align: center;
+    padding: 2rem;
+  }
+  
+  .big-bug-count {
+    font-family: var(--font-heading);
+    font-weight: 900;
+    font-size: 4rem;
+    color: var(--accent-4);
+    line-height: 1;
+  }
+  
+  .metric-boxes-row {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .metric-box-card {
+    flex: 1;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    padding: 1rem;
+  }
+
+  @media (max-width: 1200px) {
+    .charts-row { grid-template-columns: 1fr; }
+    .bottom-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .stat-cards-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header align-items-center">
+  <h1 class="page-title">Analytics</h1>
+  <div class="ml-badge">✦ ML Insights</div>
+</div>
+
+<div class="stat-cards-grid">
+  <div class="card stat-card">
+    <div>
+      <div class="stat-number">142</div>
+      <div class="stat-label">Total Tasks</div>
+    </div>
+  </div>
+  <div class="card stat-card">
+    <div>
+      <div class="stat-number">128</div>
+      <div class="stat-label">Completed</div>
+    </div>
+  </div>
+  <div class="card stat-card">
+    <div>
+      <div class="stat-number">{{ avg_duration | default(0) }}</div>
+      <div class="stat-label">Avg Days</div>
+    </div>
+  </div>
+  <div class="card stat-card">
+    <div>
+      <div class="stat-number">{{ completion_rate | default(0) | round | int }}%</div>
+      <div class="stat-label">Completion Rate</div>
+    </div>
+  </div>
+</div>
+
+<div class="charts-row">
+  <div class="card chart-card">
+    <h3 class="chart-title">Tasks by Difficulty</h3>
+    <div class="chart-wrapper">
+      <canvas id="difficultyChart"></canvas>
+    </div>
+  </div>
+  
+  <div class="card chart-card">
+    <h3 class="chart-title">Team Workload</h3>
+    <div class="chart-wrapper">
+      <canvas id="workloadChart"></canvas>
+    </div>
+  </div>
+  
+  <div class="card chart-card">
+    <h3 class="chart-title">Performance Trend</h3>
+    <div class="chart-wrapper">
+      <canvas id="trendChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-row">
+  <div class="card p-0" style="overflow: hidden;">
+    <div class="p-4 border-bottom">
+      <h3 class="chart-title m-0">Performance Leaderboard <i class="bi bi-trophy-fill ms-2" style="color: var(--accent-2);"></i></h3>
+    </div>
+    <div class="table-container" style="border: none; border-radius: 0;">
+      <table class="leaderboard-table">
+        <thead>
+          <tr>
+            <th style="padding-left: 1.5rem;">Rank</th>
+            <th>Employee</th>
+            <th>Score</th>
+            <th>Tasks</th>
+            <th>Avg Time</th>
+            <th style="padding-right: 1.5rem;">Bug Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="rank-row-1">
+            <td style="padding-left: 1.5rem; font-weight: 800;">🥇 1</td>
+            <td style="font-weight: 600; color: var(--text-primary);">Alice Developer</td>
+            <td>
+              <div style="display: flex; align-items: center;">
+                <div class="score-bar-bg"><div class="score-bar-fill" style="width: 95%;"></div></div>
+                <span style="font-weight: 700; font-size: 0.8rem;">95</span>
+              </div>
+            </td>
+            <td>42</td>
+            <td>1.2d</td>
+            <td style="padding-right: 1.5rem;">Low</td>
+          </tr>
+          <tr>
+            <td style="padding-left: 1.5rem; font-weight: 800;">🥈 2</td>
+            <td style="font-weight: 600; color: var(--text-primary);">Bob Engineer</td>
+            <td>
+              <div style="display: flex; align-items: center;">
+                <div class="score-bar-bg"><div class="score-bar-fill" style="width: 88%;"></div></div>
+                <span style="font-weight: 700; font-size: 0.8rem;">88</span>
+              </div>
+            </td>
+            <td>38</td>
+            <td>1.5d</td>
+            <td style="padding-right: 1.5rem;">Low</td>
+          </tr>
+          <tr>
+            <td style="padding-left: 1.5rem; font-weight: 800;">🥉 3</td>
+            <td style="font-weight: 600; color: var(--text-primary);">Charlie Coder</td>
+            <td>
+              <div style="display: flex; align-items: center;">
+                <div class="score-bar-bg"><div class="score-bar-fill" style="width: 76%;"></div></div>
+                <span style="font-weight: 700; font-size: 0.8rem;">76</span>
+              </div>
+            </td>
+            <td>29</td>
+            <td>2.1d</td>
+            <td style="padding-right: 1.5rem;">Medium</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+  <div class="card bug-intelligence">
+    <h3 class="chart-title text-start">Bug Intelligence <i class="bi bi-bug-fill ms-2" style="color: var(--accent-4);"></i></h3>
+    
+    <div style="margin: 2rem 0;">
+      <div class="big-bug-count">12</div>
+      <div style="font-size: 0.875rem; color: var(--text-secondary); font-weight: 600;">total bugs reported</div>
+    </div>
+    
+    <div class="metric-boxes-row">
+      <div class="metric-box-card" style="background: var(--bg-page); border-color: var(--border);">
+        <div style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Avg per task</div>
+        <div style="font-family: var(--font-heading); font-weight: 800; font-size: 1.25rem; color: var(--text-primary); margin-top: 4px;">0.09</div>
+      </div>
+      <div class="metric-box-card">
+        <div style="font-size: 0.7rem; font-weight: 700; color: #15803d; text-transform: uppercase;">Cleanest Developer</div>
+        <div style="font-family: var(--font-heading); font-weight: 800; font-size: 1.1rem; color: #15803d; margin-top: 4px;">🏆 Alice</div>
+        <div style="font-size: 0.75rem; color: #15803d; opacity: 0.8;">0 bugs</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const colors = {
+    primary: '#5b5ef4',
+    primaryLight: 'rgba(91,94,244,0.08)',
+    emerald: '#10b981',
+    amber: '#f59e0b',
+    rose: '#f43f5e',
+    gray: '#f1f5f9'
+  };
+
+  // 1. Difficulty Chart (Doughnut)
+  new Chart(document.getElementById('difficultyChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Easy', 'Medium', 'Hard'],
+      datasets: [{
+        data: [45, 65, 32],
+        backgroundColor: [colors.emerald, colors.amber, colors.rose],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '75%',
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+
+  // 2. Workload Chart (Horizontal Bar)
+  new Chart(document.getElementById('workloadChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Alice', 'Bob', 'Charlie'],
+      datasets: [{
+        label: 'Active Tasks',
+        data: [2, 4, 1],
+        backgroundColor: [colors.emerald, colors.amber, colors.emerald],
+        borderRadius: 4
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true, grid: { color: colors.gray } },
+        y: { grid: { display: false } }
+      }
+    }
+  });
+
+  // 3. Trend Chart (Line)
+  new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+      datasets: [{
+        label: 'Avg Score',
+        data: [75, 82, 85, 88, 92],
+        borderColor: colors.primary,
+        backgroundColor: colors.primaryLight,
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: 'white',
+        pointBorderColor: colors.primary,
+        pointBorderWidth: 2,
+        pointRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: false, min: 60, max: 100, grid: { color: colors.gray } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+</script>
+{% endblock %}

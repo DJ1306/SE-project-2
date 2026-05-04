@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+{% block title %}My Profile — AgileAI{% endblock %}
+
+{% block styles %}
+<style>
+  .profile-layout {
+    display: grid;
+    grid-template-columns: 35% 65%;
+    gap: 1.5rem;
+  }
+  
+  .avatar-xl {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent-5));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 2rem;
+    margin: 0 auto 1rem auto;
+  }
+  
+  .profile-name {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--text-primary);
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+  
+  .profile-email {
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-top: 0.5rem;
+  }
+  
+  .stat-grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+  
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  
+  .stat-val {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+  
+  .stat-lbl {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+  
+  .domain-cards {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 2rem;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  
+  .domain-card {
+    flex: 1;
+    min-width: 90px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.15s ease;
+    background: white;
+  }
+  
+  .domain-card i {
+    font-size: 1.25rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  
+  .domain-card span {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+  
+  .domain-card.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  
+  .domain-card.selected i, .domain-card.selected span {
+    color: var(--primary);
+  }
+  
+  .range-slider {
+    width: 100%;
+    -webkit-appearance: none;
+    background: transparent;
+    margin: 10px 0;
+  }
+  
+  .range-slider:focus { outline: none; }
+  
+  .range-slider::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 6px;
+    cursor: pointer;
+    background: var(--border);
+    border-radius: 999px;
+  }
+  
+  .range-slider::-webkit-slider-thumb {
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    cursor: pointer;
+    -webkit-appearance: none;
+    margin-top: -7px;
+  }
+
+  .section-title {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+  }
+  
+  .form-label-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .skill-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  .skill-chip-checkbox { display: none; }
+  
+  .skill-chip-label {
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: white;
+    color: var(--text-secondary);
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease;
+    border: 1.5px solid var(--border);
+  }
+  
+  .skill-chip-checkbox:checked + .skill-chip-label {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+
+  @media (max-width: 992px) {
+    .profile-layout { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">My Profile</h1>
+</div>
+
+<div class="profile-layout">
+  <!-- Left Column -->
+  <div class="card p-4">
+    <div class="avatar-xl">{{ current_user.name[0]|upper }}</div>
+    <div class="profile-name">{{ current_user.name }}</div>
+    <div style="text-align: center;"><span class="badge-pill badge-pending">Employee</span></div>
+    <div class="profile-email">{{ current_user.email }}</div>
+    
+    <div style="height: 1px; background: var(--border); margin: 2rem 0;"></div>
+    
+    <div class="stat-grid-2x2">
+      <div class="stat-item">
+        <div class="stat-val">12</div>
+        <div class="stat-lbl">Tasks Done</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val">{{ profile.performance_score|round|int if profile else 0 }}</div>
+        <div class="stat-lbl">Performance Score</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val">Low</div>
+        <div class="stat-lbl">Bug Rate</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-val">2.4d</div>
+        <div class="stat-lbl">Avg Completion</div>
+      </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 2rem; font-size: 0.75rem; color: var(--text-muted);">
+      Member since {{ current_user.created_at.strftime('%b %Y') if current_user.created_at else 'Unknown' }}
+    </div>
+  </div>
+  
+  <!-- Right Column -->
+  <div class="card p-4">
+    <h3 class="section-title">Edit Your Profile</h3>
+    
+    <!-- Experience Years -->
+    <div class="mb-4">
+      <div class="form-label-flex">
+        <label class="form-label m-0">Experience Years</label>
+        <span class="badge-pill badge-pending" id="exp-val-display" style="font-size: 0.8rem;">4 Years</span>
+      </div>
+      <input type="range" class="range-slider" min="1" max="15" value="4" id="exp-slider">
+    </div>
+    
+    <!-- Preferred Domain -->
+    <div class="mb-4 mt-2">
+      <label class="form-label mb-3">Preferred Domain</label>
+      <div class="domain-cards">
+        <div class="domain-card selected">
+          <i class="bi bi-window"></i>
+          <span>Frontend</span>
+        </div>
+        <div class="domain-card">
+          <i class="bi bi-hdd-network"></i>
+          <span>Backend</span>
+        </div>
+        <div class="domain-card">
+          <i class="bi bi-layers"></i>
+          <span>Fullstack</span>
+        </div>
+        <div class="domain-card">
+          <i class="bi bi-cpu"></i>
+          <span>ML</span>
+        </div>
+        <div class="domain-card">
+          <i class="bi bi-infinity"></i>
+          <span>DevOps</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Skills -->
+    <div class="mb-4">
+      <label class="form-label mb-3">Your Skills</label>
+      <div class="skill-chips">
+        {% set all_skills = ['Python', 'React', 'Node.js', 'ML', 'DevOps', 'SQL', 'Java', 'Flutter', 'TypeScript', 'AWS'] %}
+        {% set user_skills = profile.skills if profile and profile.skills else [] %}
+        
+        {% for skill in all_skills %}
+        <div>
+          <input type="checkbox" class="skill-chip-checkbox" name="skills" value="{{ skill }}" id="sk-{{ loop.index }}" {% if skill in user_skills %}checked{% endif %}>
+          <label class="skill-chip-label" for="sk-{{ loop.index }}">{{ skill }}</label>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    
+    <div class="d-flex justify-content-end align-items-center mt-5">
+      <span id="save-flash" class="badge-pill badge-completed me-3" style="opacity: 0; transition: 0.3s ease;">Changes saved!</span>
+      <button class="btn btn-primary" onclick="showFlash()">Save Profile</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Slider update logic
+  const slider = document.getElementById('exp-slider');
+  const valDisplay = document.getElementById('exp-val-display');
+  
+  slider.addEventListener('input', (e) => {
+    valDisplay.textContent = e.target.value + ' Years';
+  });
+  
+  // Domain selection logic
+  document.querySelectorAll('.domain-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.domain-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+    });
+  });
+  
+  // Flash message mock logic
+  function showFlash() {
+    const flash = document.getElementById('save-flash');
+    flash.style.opacity = '1';
+    setTimeout(() => {
+      flash.style.opacity = '0';
+    }, 3000);
+  }
+</script>
+{% endblock %}

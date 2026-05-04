@@ -1,0 +1,426 @@
+{% extends "base.html" %}
+{% block title %}AI Recommendation — {{ task.title }} — AgileAI{% endblock %}
+
+{% block styles %}
+<style>
+  .ml-badge {
+    background: #f5f3ff;
+    color: var(--accent-5);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.75rem;
+  }
+  
+  .context-bar {
+    background: var(--bg-page);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.5rem;
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+  
+  .context-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .context-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  
+  .rec-card {
+    position: relative;
+    padding: 1.5rem;
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+  
+  .rank-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 3px;
+  }
+  
+  .rank-1 .rank-indicator { background: var(--accent-2); }
+  
+  .best-match-tag {
+    position: absolute;
+    top: 1rem;
+    right: 1.5rem;
+    background: #fffbeb;
+    color: #b45309;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  
+  .col-emp { width: 30%; border-right: 1px solid var(--border); padding-right: 1.5rem; }
+  .col-metrics { width: 40%; padding: 0 1.5rem; }
+  .col-action { width: 30%; display: flex; flex-direction: column; justify-content: space-between; padding-left: 1.5rem; border-left: 1px solid var(--border); }
+  
+  .avatar-lg {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  
+  .rank-1 .avatar-lg { background: linear-gradient(135deg, var(--primary), var(--accent-5)); }
+  .rank-2 .avatar-lg { background: linear-gradient(135deg, var(--accent-1), #3b82f6); }
+  .rank-3 .avatar-lg { background: linear-gradient(135deg, var(--accent-3), var(--accent-1)); }
+  .avatar-lg.default { background: var(--text-muted); }
+  
+  .emp-name {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+  
+  .metric-boxes {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  
+  .metric-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .metric-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  
+  .metric-val {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+  
+  .val-good { color: var(--accent-3); }
+  .val-warn { color: var(--accent-2); }
+  .val-bad { color: var(--accent-4); }
+  .val-cyan { color: var(--accent-1); }
+  
+  .reason-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  
+  .reason-chip {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  .wl-bar-wrap {
+    margin-bottom: 1rem;
+  }
+  
+  .wl-bar-bg {
+    height: 6px;
+    background: #f1f5f9;
+    border-radius: 999px;
+    width: 100%;
+    margin: 6px 0;
+  }
+  
+  .wl-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+  
+  .assign-btn {
+    margin-top: auto;
+  }
+
+  /* Modal */
+  .modal-content {
+    border-radius: 20px;
+    border: none;
+    overflow: hidden;
+  }
+  .modal-header {
+    background: linear-gradient(135deg, var(--primary), var(--accent-5));
+    color: white;
+    border: none;
+    border-radius: 20px 20px 0 0;
+  }
+  .modal-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+  }
+  .btn-close-white { filter: invert(1) grayscale(100%) brightness(200%); }
+
+  @media (max-width: 992px) {
+    .rec-card { flex-direction: column; }
+    .col-emp, .col-metrics, .col-action { width: 100%; border: none; padding: 0; }
+    .col-metrics { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 1.5rem 0; margin: 1rem 0; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">AI Recommendations</h1>
+    <p class="page-subtitle">Showing best matches for: {{ task.title }}</p>
+  </div>
+  <div class="ml-badge">✦ Powered by ML</div>
+</div>
+
+<div class="context-bar">
+  <div class="context-item">
+    <span class="context-label">Difficulty</span>
+    <span class="badge-pill badge-{{ task.difficulty or 'medium' }}">{{ (task.difficulty or 'medium')|title }}</span>
+  </div>
+  <div class="context-item">
+    <span class="context-label">Skills</span>
+    <div style="display: flex; gap: 4px;">
+      {% if task.required_skills %}
+        {% for skill in task.required_skills %}
+          <span style="font-size: 0.75rem; background: white; border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px;">{{ skill }}</span>
+        {% endfor %}
+      {% else %}
+        <span class="text-muted" style="font-size: 0.8rem;">None</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="context-item">
+    <span class="context-label">Deadline</span>
+    <span style="font-size: 0.875rem; font-weight: 500;">
+      {% if task.deadline %}{{ task.deadline.strftime('%b %d, %Y') }}{% else %}None{% endif %}
+    </span>
+  </div>
+</div>
+
+<h3 style="font-family: var(--font-heading); font-size: 1.1rem; margin-bottom: 1.25rem;">Top Matches</h3>
+
+{% if recommendations %}
+  <div class="recommendations-list">
+    {% for rec in recommendations[:5] %}
+    <div class="card rec-card {% if loop.index == 1 %}rank-1{% endif %}">
+      <div class="rank-indicator"></div>
+      {% if loop.index == 1 %}
+        <div class="best-match-tag">⭐ Best Match</div>
+      {% endif %}
+      
+      <!-- Column 1 -->
+      <div class="col-emp">
+        <div class="avatar-lg {% if loop.index > 3 %}default{% else %}rank-{{ loop.index }}{% endif %}">
+          {{ rec.name[0]|upper }}
+        </div>
+        <div class="emp-name">{{ rec.name }}</div>
+        <div style="margin-bottom: 0.5rem;"><span class="badge-pill badge-pending">Developer</span></div>
+        <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+          <!-- Using random skills for visual completion since backend doesn't pass employee skills directly in rec -->
+          <span style="font-size: 0.75rem; background: var(--bg-page); color: var(--text-secondary); padding: 2px 8px; border-radius: 999px;">{{ (rec.skills_match_score * 100)|round(0)|int }}% Skill Match</span>
+        </div>
+      </div>
+      
+      <!-- Column 2 -->
+      <div class="col-metrics">
+        <div class="metric-boxes">
+          <div class="metric-box">
+            <span class="metric-label">Match Score</span>
+            {% set conf = rec.confidence_score %}
+            <span class="metric-val {% if conf > 70 %}val-good{% elif conf >= 50 %}val-warn{% else %}val-bad{% endif %}">
+              {{ conf }}<span style="font-size: 1rem;">%</span>
+            </span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Est. Days</span>
+            <span class="metric-val val-cyan">{{ rec.predicted_days }} <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-secondary);">days</span></span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Bug Risk</span>
+            <span class="badge-pill badge-{{ rec.bug_risk }} mt-1" style="width: fit-content;">{{ rec.bug_risk|title }}</span>
+          </div>
+        </div>
+        
+        <div class="reason-tags">
+          {% if rec.reasons %}
+            {% for reason in rec.reasons %}
+              <div class="reason-chip">✓ {{ reason }}</div>
+            {% endfor %}
+          {% else %}
+             <span class="text-muted" style="font-size: 0.75rem;">No specific signals</span>
+          {% endif %}
+        </div>
+      </div>
+      
+      <!-- Column 3 -->
+      <div class="col-action">
+        <div class="wl-bar-wrap">
+          <span class="metric-label">Current Workload</span>
+          <div class="wl-bar-bg">
+            {% set wl_pct = (rec.workload_score * 100) %}
+            {% set wl_color = 'var(--accent-4)' if wl_pct > 80 else ('var(--accent-2)' if wl_pct > 40 else 'var(--accent-3)') %}
+            <div class="wl-bar-fill" style="width: {{ wl_pct }}%; background: {{ wl_color }};"></div>
+          </div>
+          <span style="font-size: 0.75rem; color: var(--text-muted);">{{ rec.workload|title }}</span>
+        </div>
+        
+        {% if task.status != 'completed' %}
+          <button class="btn btn-primary w-100 assign-btn"
+                  data-eid="{{ rec.user_id }}"
+                  data-ename="{{ rec.name }}"
+                  data-pdays="{{ rec.predicted_days }}"
+                  data-risk="{{ rec.bug_risk }}"
+                  {% if task.assigned_to == rec.user_id %}disabled{% endif %}>
+            {% if task.assigned_to == rec.user_id %}
+              Assigned
+            {% else %}
+              Assign to {{ rec.name }}
+            {% endif %}
+          </button>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <div class="card p-5 text-center" style="display: flex; flex-direction: column; align-items: center;">
+    <i class="bi bi-people" style="font-size: 3rem; color: var(--border-hover); margin-bottom: 1rem;"></i>
+    <h4 style="font-family: var(--font-heading); font-weight: 700;">No Recommendations Available</h4>
+    <p class="text-muted" style="max-width: 400px;">There are no employee profiles in your company yet, or the ML models need more data.</p>
+    <a href="{{ url_for('tasks.detail', task_id=task.id) }}" class="btn btn-secondary mt-3">Assign manually</a>
+  </div>
+{% endif %}
+
+<!-- ====== Confirmation Modal ====== -->
+<div class="modal fade" id="confirmAssignModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirm Assignment</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4 text-center">
+        <div id="modal-avatar" style="width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent-5)); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; margin: 0 auto 1rem auto;">A</div>
+        <h4 id="modal-name" style="font-family: var(--font-heading); font-weight: 700;">Name</h4>
+        <p style="font-weight: 600; margin-bottom: 1.5rem;">{{ task.title }}</p>
+        
+        <div style="background: var(--bg-page); border-radius: 12px; padding: 1rem; display: inline-block; text-align: left;">
+          <div style="color: var(--accent-1); font-weight: 600; margin-bottom: 4px;" id="modal-days">Predicted completion: -- days</div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">Bug risk:</span>
+            <span id="modal-risk" class="badge-pill">--</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="border-top: none; padding: 0 1.5rem 1.5rem;">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="modal-confirm-btn">Confirm Assign</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  const modal = new bootstrap.Modal(document.getElementById('confirmAssignModal'));
+  const modalName = document.getElementById('modal-name');
+  const modalAvatar = document.getElementById('modal-avatar');
+  const modalDays = document.getElementById('modal-days');
+  const modalRisk = document.getElementById('modal-risk');
+  const modalBtn  = document.getElementById('modal-confirm-btn');
+
+  let pendingBtn = null;
+
+  document.querySelectorAll('.assign-btn:not([disabled])').forEach(btn => {
+    btn.addEventListener('click', () => {
+      pendingBtn = btn;
+      const ename = btn.dataset.ename;
+      const pdays = btn.dataset.pdays;
+      const risk = btn.dataset.risk;
+      
+      modalName.textContent = ename;
+      modalAvatar.textContent = ename[0].toUpperCase();
+      modalDays.innerHTML = `Predicted completion: <strong>${pdays} days</strong>`;
+      
+      modalRisk.className = `badge-pill badge-${risk}`;
+      modalRisk.textContent = risk.charAt(0).toUpperCase() + risk.slice(1);
+      
+      modal.show();
+    });
+  });
+
+  modalBtn.addEventListener('click', async () => {
+    if (!pendingBtn) return;
+    modal.hide();
+
+    const btn = pendingBtn;
+    const eid = btn.dataset.eid;
+    const pdays = btn.dataset.pdays;
+
+    btn.disabled = true;
+    btn.innerHTML = 'Assigning...';
+
+    try {
+      const res = await fetch('{{ url_for("tasks.assign", task_id=task.id) }}', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({employee_id: eid, predicted_days: parseFloat(pdays)}),
+      });
+      const data = await res.json();
+      if (data.success) {
+        btn.innerHTML = 'Assigned!';
+        btn.style.background = 'var(--accent-3)';
+        document.querySelectorAll('.assign-btn').forEach(b => { if (b !== btn) b.disabled = true; });
+        setTimeout(() => window.location.href = '{{ url_for("tasks.list_tasks") }}', 1000);
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = 'Assign to ' + btn.dataset.ename;
+        alert(data.error || 'Assignment failed');
+      }
+    } catch (err) {
+      btn.disabled = false;
+      btn.innerHTML = 'Assign to ' + btn.dataset.ename;
+      alert('Network error – please try again');
+    }
+    pendingBtn = null;
+  });
+})();
+</script>
+{% endblock %}

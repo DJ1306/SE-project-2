@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}{{ task.title }} — AgileAI{% endblock %}
+
+{% block styles %}
+<style>
+  .detail-layout {
+    display: grid;
+    grid-template-columns: 55% 45%;
+    gap: 1.5rem;
+  }
+  
+  .task-title {
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    line-height: 1.3;
+  }
+  
+  .meta-row {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+  
+  .meta-item {
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .meta-icon { color: var(--text-muted); }
+  
+  .section-lbl {
+    font-family: var(--font-heading);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+  
+  .task-desc {
+    background: var(--bg-page);
+    border-radius: 10px;
+    padding: 1rem;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    margin-bottom: 2rem;
+  }
+  
+  .skill-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  
+  .skill-chip {
+    background: white;
+    border: 1.5px solid var(--border);
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  
+  /* Status Selector */
+  .status-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  
+  .status-card {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    background: white;
+    transition: 0.15s ease;
+  }
+  
+  .status-card:hover {
+    background: var(--bg-page);
+  }
+  
+  .status-card.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+  }
+  
+  .status-icon {
+    font-size: 1.25rem;
+  }
+  
+  .status-play { color: var(--accent-1); }
+  .status-check { color: var(--accent-3); }
+  
+  .status-text {
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  
+  .bug-count-input {
+    overflow: hidden;
+    max-height: 0;
+    transition: 0.3s ease;
+    opacity: 0;
+  }
+  
+  .bug-count-input.show {
+    max-height: 100px;
+    opacity: 1;
+    margin-bottom: 1.5rem;
+  }
+  
+  .success-overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem 0;
+  }
+
+  @media (max-width: 992px) {
+    .detail-layout { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{{ url_for('emp_tasks.my_tasks') }}" style="color: var(--text-secondary); text-decoration: none; font-size: 0.875rem; font-weight: 600;">
+    &larr; Back to tasks
+  </a>
+</div>
+
+<div class="detail-layout">
+  <!-- Left: Task Info -->
+  <div class="card p-4">
+    <div style="display: flex; gap: 8px; margin-bottom: 1rem;">
+      <span class="badge-pill badge-{{ task.status }}">{{ task.status|replace('_', ' ')|title }}</span>
+      <span class="badge-pill badge-{{ task.difficulty or 'medium' }}">{{ (task.difficulty or 'medium')|title }}</span>
+    </div>
+    
+    <h1 class="task-title">{{ task.title }}</h1>
+    
+    <div class="meta-row">
+      <div class="meta-item"><i class="bi bi-calendar meta-icon"></i> {% if task.deadline %}{{ task.deadline.strftime('%b %d, %Y') }}{% else %}No deadline{% endif %}</div>
+      <div class="meta-item" style="color: var(--accent-1);"><i class="bi bi-stopwatch meta-icon" style="color: inherit;"></i> {{ task.predicted_time or '--' }} days</div>
+      <div class="meta-item"><i class="bi bi-person meta-icon"></i> Assigned by Manager</div>
+    </div>
+    
+    <div class="section-lbl">Description</div>
+    <div class="task-desc">{{ task.description or 'No description provided.' }}</div>
+    
+    <div class="section-lbl">Required Skills</div>
+    <div class="skill-chips">
+      {% if task.required_skills %}
+        {% for skill in task.required_skills %}
+          <div class="skill-chip">{{ skill }}</div>
+        {% endfor %}
+      {% else %}
+        <span class="text-muted" style="font-size: 0.8rem;">None specified</span>
+      {% endif %}
+    </div>
+  </div>
+  
+  <!-- Right: Update Status -->
+  <div class="card p-4" id="update-panel">
+    <h3 style="font-family: var(--font-heading); font-weight: 800; font-size: 1.1rem; margin-bottom: 1.5rem;">Update Progress</h3>
+    
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <span class="badge-pill badge-{{ task.status }}" style="font-size: 1rem; padding: 6px 16px;">{{ task.status|replace('_', ' ')|title }}</span>
+    </div>
+    
+    <form method="POST" action="{{ url_for('emp_tasks.update_status', task_id=task.id) }}" id="update-form">
+      <input type="hidden" name="status" id="status-input" value="{{ 'in_progress' if task.status == 'pending' else 'completed' }}">
+      
+      <div class="status-selector">
+        {% if task.status == 'pending' or task.status == 'in_progress' %}
+          {% if task.status == 'pending' %}
+          <div class="status-card selected" onclick="selectStatus('in_progress', this)">
+            <i class="bi bi-play-circle-fill status-icon status-play"></i>
+            <span class="status-text">Mark In Progress</span>
+          </div>
+          {% endif %}
+          
+          <div class="status-card {% if task.status == 'in_progress' %}selected{% endif %}" onclick="selectStatus('completed', this)">
+            <i class="bi bi-check-circle-fill status-icon status-check"></i>
+            <span class="status-text">Mark Completed</span>
+          </div>
+        {% endif %}
+      </div>
+      
+      <div class="bug-count-input" id="bug-input-group">
+        <label class="form-label">How many bugs were found?</label>
+        <input type="number" class="form-control" name="bugs" min="0" value="0">
+      </div>
+      
+      {% if task.status != 'completed' %}
+        <button type="submit" class="btn btn-primary w-100" style="padding: 12px;">Update Task</button>
+      {% else %}
+        <div class="success-overlay">
+          <i class="bi bi-check-circle-fill" style="font-size: 3rem; color: var(--accent-3); margin-bottom: 1rem;"></i>
+          <h3 style="font-family: var(--font-heading); font-weight: 800; margin-bottom: 0.5rem;">Task Updated!</h3>
+          <p class="text-muted" style="margin-bottom: 1.5rem;">Your manager has been notified.</p>
+          <a href="{{ url_for('emp_tasks.my_tasks') }}" class="btn btn-ghost w-100">View All Tasks</a>
+        </div>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function selectStatus(status, element) {
+    document.querySelectorAll('.status-card').forEach(c => c.classList.remove('selected'));
+    element.classList.add('selected');
+    document.getElementById('status-input').value = status;
+    
+    const bugGroup = document.getElementById('bug-input-group');
+    if (status === 'completed') {
+      bugGroup.classList.add('show');
+    } else {
+      bugGroup.classList.remove('show');
+    }
+  }
+  
+  // Initialize state
+  const initialStatus = document.getElementById('status-input').value;
+  if(initialStatus === 'completed') {
+    document.getElementById('bug-input-group').classList.add('show');
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block title %}Manager Dashboard — AgileAI{% endblock %}
+
+{% block styles %}
+<style>
+  .stat-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .stat-card-left {
+    display: flex;
+    flex-direction: column;
+    z-index: 1;
+  }
+  
+  .stat-number {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+  
+  .stat-label {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+  
+  .stat-icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    z-index: 1;
+  }
+  
+  .stat-accent-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    width: 100%;
+  }
+  
+  /* Specific styles for the 4 cards */
+  .sc-1 .stat-icon-circle { background: var(--primary-light); color: var(--primary); }
+  .sc-1 .stat-accent-bar { background: linear-gradient(90deg, var(--primary), #818cf8); }
+  
+  .sc-2 .stat-icon-circle { background: #f5f3ff; color: var(--accent-5); }
+  .sc-2 .stat-accent-bar { background: linear-gradient(90deg, var(--accent-5), #a78bfa); }
+  
+  .sc-3 .stat-icon-circle { background: #dcfce7; color: var(--accent-3); }
+  .sc-3 .stat-accent-bar { background: linear-gradient(90deg, var(--accent-3), #34d399); }
+  
+  .sc-4 .stat-icon-circle { background: #cffafe; color: var(--accent-1); }
+  .sc-4 .stat-accent-bar { background: linear-gradient(90deg, var(--accent-1), #22d3ee); }
+
+  .dashboard-columns {
+    display: grid;
+    grid-template-columns: 60% 40%;
+    gap: 1.5rem;
+  }
+  
+  .card-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+  }
+  
+  .card-title {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    margin: 0;
+  }
+  
+  .workload-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  
+  .workload-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent-5));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.75rem;
+    margin-right: 12px;
+  }
+  
+  .workload-info {
+    flex: 1;
+  }
+  
+  .workload-name {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  
+  .workload-bar-bg {
+    background: #f1f5f9;
+    height: 6px;
+    border-radius: 999px;
+    width: 100%;
+    overflow: hidden;
+  }
+  
+  .workload-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+  
+  .wl-low { background: var(--accent-3); }
+  .wl-medium { background: var(--accent-2); }
+  .wl-high { background: var(--accent-4); }
+  
+  .workload-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: right;
+    width: 60px;
+    margin-left: 12px;
+  }
+
+  @media (max-width: 1200px) {
+    .dashboard-columns {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 768px) {
+    .stat-cards-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Overview for {{ company_name }}</p>
+  </div>
+  <a href="{{ url_for('tasks.create') }}" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i> Create Task
+  </a>
+</div>
+
+<div class="stat-cards-grid">
+  <div class="stat-card sc-1">
+    <div class="stat-card-left">
+      <div class="stat-number">--</div>
+      <div class="stat-label">Total Tasks</div>
+    </div>
+    <div class="stat-icon-circle"><i class="bi bi-list-task"></i></div>
+    <div class="stat-accent-bar"></div>
+  </div>
+  
+  <div class="stat-card sc-2">
+    <div class="stat-card-left">
+      <div class="stat-number">--</div>
+      <div class="stat-label">In Progress</div>
+    </div>
+    <div class="stat-icon-circle"><i class="bi bi-hourglass-split"></i></div>
+    <div class="stat-accent-bar"></div>
+  </div>
+  
+  <div class="stat-card sc-3">
+    <div class="stat-card-left">
+      <div class="stat-number">--</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-icon-circle"><i class="bi bi-check-circle-fill"></i></div>
+    <div class="stat-accent-bar"></div>
+  </div>
+  
+  <div class="stat-card sc-4">
+    <div class="stat-card-left">
+      <div class="stat-number">--</div>
+      <div class="stat-label">Team Size</div>
+    </div>
+    <div class="stat-icon-circle"><i class="bi bi-people-fill"></i></div>
+    <div class="stat-accent-bar"></div>
+  </div>
+</div>
+
+<div class="dashboard-columns">
+  <!-- Recent Tasks -->
+  <div class="card p-0" style="overflow: hidden; padding-bottom: 0;">
+    <div class="p-4 border-bottom" style="border-bottom-color: var(--border) !important;">
+      <div class="card-header-row m-0">
+        <h3 class="card-title">Recent Tasks</h3>
+        <a href="{{ url_for('tasks.list_tasks') }}" class="btn btn-ghost" style="padding: 4px 12px;">View all &rarr;</a>
+      </div>
+    </div>
+    <div style="padding: 0;">
+      <table style="margin: 0; width: 100%;">
+        <thead>
+          <tr>
+            <th style="padding-left: 1.5rem;">Task</th>
+            <th>Difficulty</th>
+            <th>Assignee</th>
+            <th>Status</th>
+            <th style="padding-right: 1.5rem;">Deadline</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="5" class="text-center py-4 text-muted">
+              No tasks available yet.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+  <!-- Team Workload -->
+  <div class="card">
+    <h3 class="card-title mb-4">Team Workload</h3>
+    
+    <div class="workload-container">
+      <p class="text-center text-muted py-4">No team workload data available.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

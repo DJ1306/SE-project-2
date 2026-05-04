@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Login — AgileAI{% endblock %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block styles %}
+<style>
+  .auth-container {
+    min-height: 100vh;
+    width: 100%;
+    background: linear-gradient(135deg, #f6f8ff 0%, #eef0ff 50%, #f0f0ff 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    padding: 2.5rem;
+  }
+
+  .auth-logo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .logo-mark-large {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--accent-5));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.75rem;
+  }
+
+  .auth-title {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: var(--text-primary);
+    text-align: center;
+    margin-bottom: 0.25rem;
+  }
+
+  .auth-subtitle {
+    font-family: var(--font-body);
+    color: var(--text-secondary);
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 0.875rem;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 1.5rem 0;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  .divider::before,
+  .divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .divider:not(:empty)::before {
+    margin-right: .5em;
+  }
+
+  .divider:not(:empty)::after {
+    margin-left: .5em;
+  }
+
+  .auth-link-btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-mark-large">A</div>
+    </div>
+    
+    <h2 class="auth-title">Welcome back</h2>
+    <p class="auth-subtitle">Sign in to continue</p>
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+      <div class="mb-3">
+        <label for="email" class="form-label">Email address</label>
+        <input type="email" class="form-control" id="email" name="email"
+               placeholder="you@example.com" required />
+      </div>
+
+      <div class="mb-4">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" class="form-control" id="password" name="password"
+               placeholder="••••••••" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 py-2">Sign In</button>
+    </form>
+
+    <div class="divider">or</div>
+
+    <a href="{{ url_for('auth.register') }}" class="btn btn-ghost w-100 py-2 auth-link-btn">
+      Create an account
+    </a>
+  </div>
+</div>
+{% endblock %}

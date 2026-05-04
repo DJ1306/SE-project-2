@@ -1,0 +1,9 @@
+flask
+flask-sqlalchemy
+flask-login
+flask-mail
+scikit-learn
+pandas
+numpy
+werkzeug
+apscheduler

@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+{% block title %}Employee Dashboard — AgileAI{% endblock %}
+
+{% block styles %}
+<style>
+  .welcome-banner {
+    background: linear-gradient(135deg, var(--primary), var(--accent-5));
+    border-radius: 16px;
+    padding: 1.75rem 2rem;
+    color: white;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-md);
+  }
+  
+  .banner-title {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.4rem;
+    margin-bottom: 0.25rem;
+    color: white;
+  }
+  
+  .banner-subtitle {
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    opacity: 0.8;
+    margin-bottom: 0;
+  }
+  
+  .banner-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  
+  /* Circular Progress */
+  .profile-ring {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: conic-gradient(white calc(100% * 1), rgba(255,255,255,0.2) 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+  }
+  
+  .profile-ring::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    background: linear-gradient(135deg, var(--primary), var(--accent-5));
+    border-radius: 50%;
+  }
+  
+  .ring-text {
+    position: relative;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 0.875rem;
+    color: white;
+  }
+  
+  .ring-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    opacity: 0.9;
+    margin-top: 6px;
+    text-align: right;
+  }
+
+  .stat-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .stat-card-left {
+    display: flex;
+    flex-direction: column;
+    z-index: 1;
+  }
+  
+  .stat-number {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+  
+  .stat-label {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+  
+  .stat-icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    z-index: 1;
+  }
+  
+  .stat-accent-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    width: 100%;
+  }
+  
+  .sc-1 .stat-icon-circle { background: var(--primary-light); color: var(--primary); }
+  .sc-1 .stat-accent-bar { background: linear-gradient(90deg, var(--primary), #818cf8); }
+  
+  .sc-2 .stat-icon-circle { background: #f5f3ff; color: var(--accent-5); }
+  .sc-2 .stat-accent-bar { background: linear-gradient(90deg, var(--accent-5), #a78bfa); }
+  
+  .sc-3 .stat-icon-circle { background: #dcfce7; color: var(--accent-3); }
+  .sc-3 .stat-accent-bar { background: linear-gradient(90deg, var(--accent-3), #34d399); }
+  
+  .sc-4 .stat-icon-circle { background: #cffafe; color: var(--accent-1); }
+  .sc-4 .stat-accent-bar { background: linear-gradient(90deg, var(--accent-1), #22d3ee); }
+
+  .dashboard-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .perf-ring-large {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: conic-gradient(var(--primary) calc(100% * 0.85), var(--border) 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 1rem auto;
+  }
+
+  .perf-ring-large::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    background: var(--bg-card);
+    border-radius: 50%;
+  }
+
+  .perf-score {
+    position: relative;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 2.5rem;
+    color: var(--text-primary);
+  }
+
+  .activity-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  
+  .activity-row:last-child {
+    border-bottom: none;
+  }
+  
+  .activity-title {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.875rem;
+  }
+
+  .activity-date {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 992px) {
+    .dashboard-columns { grid-template-columns: 1fr; }
+    .stat-cards-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="welcome-banner row m-0 align-items-center">
+  <div class="col-8 p-0">
+    {% set hour = now.hour if now else 12 %}
+    {% set greeting = 'morning' if hour < 12 else ('afternoon' if hour < 18 else 'evening') %}
+    <h1 class="banner-title">Good {{ greeting }}, {{ current_user.name.split(' ')[0] }} 👋</h1>
+    <p class="banner-subtitle">Here's your work overview today</p>
+  </div>
+  <div class="col-4 p-0 banner-right">
+    <div style="display: flex; flex-direction: column; align-items: flex-end;">
+      <div class="profile-ring">
+        <span class="ring-text">100%</span>
+      </div>
+      <div class="ring-label">Profile complete</div>
+    </div>
+  </div>
+</div>
+
+<div class="stat-cards-grid">
+  <div class="stat-card sc-1">
+    <div class="stat-card-left">
+      <div class="stat-number">{{ tasks_count | default(0) }}</div>
+      <div class="stat-label">Total Assigned</div>
+    </div>
+    <div class="stat-icon-circle"><i class="bi bi-list-task"></i></div>
+    <div class="stat-accent-bar"></div>
+  </div>
+  
+  <div class="stat-card sc-2">
+    <div class="stat-card-left">
+      <div class="stat-number">{{ in_progress_count | default(0) }}</div>
+      <div class="stat-label">In Progress</div>
+    </div>
+    <div class="stat-icon-circle"><i class="bi bi-play-fill"></i></div>
+    <div class="stat-accent-bar"></div>
+  </div>
+  
+  <div class="stat-card sc-3">
+    <div class="stat-card-left">
+      <div class="stat-number">{{ completed_count | default(0) }}</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-icon-circle"><i class="bi bi-check-lg"></i></div>
+    <div class="stat-accent-bar"></div>
+  </div>
+  
+  <div class="stat-card sc-4">
+    <div class="stat-card-left">
+      <div class="stat-number">85</div>
+      <div class="stat-label">Performance</div>
+    </div>
+    <div class="stat-icon-circle"><i class="bi bi-graph-up-arrow"></i></div>
+    <div class="stat-accent-bar"></div>
+  </div>
+</div>
+
+<div class="card p-0 mb-4" style="overflow: hidden;">
+  <div class="p-4 border-bottom">
+    <div class="d-flex justify-content-between align-items-center">
+      <h3 class="card-title m-0" style="font-family: var(--font-heading); font-weight: 800; font-size: 1.1rem;">My Active Tasks</h3>
+      <a href="{{ url_for('emp_tasks.my_tasks') }}" class="btn btn-ghost" style="padding: 4px 12px;">View all</a>
+    </div>
+  </div>
+  
+  <div class="table-container" style="border: none; border-radius: 0;">
+    <table>
+      <thead>
+        <tr>
+          <th style="padding-left: 1.5rem;">Task</th>
+          <th>Difficulty</th>
+          <th>Deadline</th>
+          <th>Status</th>
+          <th class="text-end" style="padding-right: 1.5rem;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if recent_tasks %}
+          {% for task in recent_tasks %}
+          <tr>
+            <td class="fw-medium" style="padding-left: 1.5rem; color: var(--text-primary); font-weight: 600;">{{ task.title }}</td>
+            <td><span class="badge-pill badge-{{ task.difficulty or 'medium' }}">{{ task.difficulty|title }}</span></td>
+            <td>
+              {% if task.deadline %}
+                {{ task.deadline.strftime('%b %d, %Y') }}
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td><span class="badge-pill badge-{{ task.status }}">{{ task.status|replace('_', ' ')|title }}</span></td>
+            <td class="text-end" style="padding-right: 1.5rem;">
+              <a href="{{ url_for('emp_tasks.detail', task_id=task.id) }}" class="btn btn-secondary py-1 px-3" style="font-size: 0.75rem;">Update</a>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="5" class="text-center py-4 text-muted">No active tasks right now.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="dashboard-columns">
+  <div class="card text-center">
+    <h3 class="card-title text-start mb-2" style="font-family: var(--font-heading); font-weight: 800; font-size: 1.1rem;">Performance</h3>
+    
+    <div class="perf-ring-large">
+      <span class="perf-score">85</span>
+    </div>
+    <div style="font-family: var(--font-body); font-weight: 600; color: var(--text-secondary); margin-bottom: 2rem;">Performance Score</div>
+    
+    <div style="display: flex; gap: 1rem;">
+      <div style="flex: 1; background: var(--bg-page); padding: 1rem; border-radius: 12px; border: 1px solid var(--border);">
+        <div style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Avg Completion</div>
+        <div style="font-family: var(--font-heading); font-weight: 800; font-size: 1.25rem; color: var(--text-primary); margin-top: 4px;">2.4<span style="font-size: 0.8rem; font-weight: 500; color: var(--text-secondary);">d</span></div>
+      </div>
+      <div style="flex: 1; background: var(--bg-page); padding: 1rem; border-radius: 12px; border: 1px solid var(--border);">
+        <div style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Bug Rate</div>
+        <div style="font-family: var(--font-heading); font-weight: 800; font-size: 1.25rem; color: var(--accent-3); margin-top: 4px;">Low</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card">
+    <h3 class="card-title mb-4" style="font-family: var(--font-heading); font-weight: 800; font-size: 1.1rem;">Recent Activity</h3>
+    
+    <div>
+      <div class="activity-row">
+        <div>
+          <div class="activity-title">Build REST API</div>
+          <div class="activity-date">Completed on May 02</div>
+        </div>
+        <div>
+          <span class="badge-pill" style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;">95 Score</span>
+        </div>
+      </div>
+      
+      <div class="activity-row">
+        <div>
+          <div class="activity-title">Design DB Schema</div>
+          <div class="activity-date">Completed on Apr 28</div>
+        </div>
+        <div>
+          <span class="badge-pill" style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;">92 Score</span>
+        </div>
+      </div>
+      
+      <div class="activity-row">
+        <div>
+          <div class="activity-title">Fix login bug</div>
+          <div class="activity-date">Completed on Apr 25</div>
+        </div>
+        <div>
+          <span class="badge-pill" style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a;">80 Score</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

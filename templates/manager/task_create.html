@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% block title %}Create Task — AgileAI{% endblock %}
+
+{% block styles %}
+<style>
+  .create-task-container {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  
+  .breadcrumb {
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+  }
+  
+  .form-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+  }
+  
+  .section-label {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+  
+  /* Tag Selector */
+  .skill-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  .skill-chip-checkbox {
+    display: none;
+  }
+  
+  .skill-chip-label {
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: white;
+    color: var(--text-secondary);
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s ease;
+    border: 1.5px solid var(--border);
+  }
+  
+  .skill-chip-checkbox:checked + .skill-chip-label {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+  
+  /* Difficulty Cards */
+  .diff-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .diff-radio {
+    display: none;
+  }
+  
+  .diff-card-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.15s ease;
+    background: white;
+  }
+  
+  .diff-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+  
+  .diff-easy .diff-icon { background: #10b981; color: white; }
+  .diff-medium .diff-icon { background: #f59e0b; color: white; }
+  .diff-hard .diff-icon { background: #f43f5e; color: white; }
+  
+  .diff-info {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .diff-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+  }
+  
+  .diff-desc {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+  
+  .diff-radio:checked + .diff-card-label.diff-easy { border-color: #10b981; background: #f0fdf4; }
+  .diff-radio:checked + .diff-card-label.diff-medium { border-color: #f59e0b; background: #fffbeb; }
+  .diff-radio:checked + .diff-card-label.diff-hard { border-color: #f43f5e; background: #fff1f2; }
+  
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+  
+  .helper-text {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+  
+  @media (max-width: 768px) {
+    .form-layout {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="create-task-container">
+  <div class="breadcrumb">Tasks / Create New Task</div>
+  <div class="page-header">
+    <h1 class="page-title" style="margin-bottom: 0.5rem;">Create New Task</h1>
+  </div>
+
+  <div class="card p-4">
+    <form method="POST" action="{{ url_for('tasks.create') }}">
+      
+      <div class="form-layout">
+        <!-- Left Column -->
+        <div class="form-col">
+          <div class="section-label">Task Details</div>
+          
+          <div class="mb-4">
+            <label for="title" class="form-label">Task Title</label>
+            <input type="text" class="form-control" id="title" name="title" required>
+          </div>
+
+          <div class="mb-4">
+            <label for="description" class="form-label">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="5"></textarea>
+          </div>
+
+          <div class="section-label mt-5">Required Skills</div>
+          
+          <div class="mb-4">
+            <div class="skill-chips">
+              {% for skill in skill_choices %}
+              <div>
+                <input type="checkbox" class="skill-chip-checkbox" name="required_skills"
+                       value="{{ skill }}" id="sk-{{ loop.index }}">
+                <label class="skill-chip-label" for="sk-{{ loop.index }}">{{ skill }}</label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        
+        <!-- Right Column -->
+        <div class="form-col">
+          <div class="section-label">Difficulty Level</div>
+          
+          <div class="mb-4">
+            <div class="diff-cards">
+              <div>
+                <input type="radio" class="diff-radio" name="difficulty" id="diff-easy" value="easy">
+                <label class="diff-card-label diff-easy" for="diff-easy">
+                  <div class="diff-icon"><i class="bi bi-lightning-fill"></i></div>
+                  <div class="diff-info">
+                    <span class="diff-title">Easy</span>
+                    <span class="diff-desc">Quick, routine task</span>
+                  </div>
+                </label>
+              </div>
+              
+              <div>
+                <input type="radio" class="diff-radio" name="difficulty" id="diff-medium" value="medium" checked>
+                <label class="diff-card-label diff-medium" for="diff-medium">
+                  <div class="diff-icon"><i class="bi bi-bar-chart-fill"></i></div>
+                  <div class="diff-info">
+                    <span class="diff-title">Medium</span>
+                    <span class="diff-desc">Standard complexity</span>
+                  </div>
+                </label>
+              </div>
+              
+              <div>
+                <input type="radio" class="diff-radio" name="difficulty" id="diff-hard" value="hard">
+                <label class="diff-card-label diff-hard" for="diff-hard">
+                  <div class="diff-icon"><i class="bi bi-fire"></i></div>
+                  <div class="diff-info">
+                    <span class="diff-title">Hard</span>
+                    <span class="diff-desc">Complex, high effort</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-label mt-5">Deadline</div>
+          
+          <div class="mb-3">
+            <input type="date" class="form-control" id="deadline" name="deadline">
+            <div class="helper-text">Employees will be notified on assignment</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="{{ url_for('tasks.list_tasks') }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">
+          ✦ Create & Get AI Recommendations
+        </button>
+      </div>
+      
+    </form>
+  </div>
+</div>
+{% endblock %}

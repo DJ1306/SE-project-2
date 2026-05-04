@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}Register — AgileAI{% endblock %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block styles %}
+<style>
+  .auth-container {
+    min-height: 100vh;
+    width: 100%;
+    background: linear-gradient(135deg, #f6f8ff 0%, #eef0ff 50%, #f0f0ff 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    padding: 2.5rem;
+  }
+
+  .auth-logo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .logo-mark-large {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--accent-5));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.75rem;
+  }
+
+  .auth-title {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: var(--text-primary);
+    text-align: center;
+    margin-bottom: 0.25rem;
+  }
+
+  .auth-subtitle {
+    font-family: var(--font-body);
+    color: var(--text-secondary);
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 0.875rem;
+  }
+
+  .role-selector {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .role-card {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.15s;
+    background: white;
+  }
+  
+  .role-card:hover {
+    background: var(--bg-page);
+  }
+  
+  .role-card.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(91,94,244,0.08);
+  }
+  
+  .role-card i {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-muted);
+    display: block;
+    transition: 0.15s;
+  }
+  
+  .role-card.selected i {
+    color: var(--primary);
+  }
+  
+  .role-card span {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    transition: 0.15s;
+  }
+  
+  .role-card.selected span {
+    color: var(--primary);
+  }
+
+  .login-link {
+    display: block;
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+  
+  .login-link a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  
+  .login-link a:hover {
+    text-decoration: underline;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-mark-large">A</div>
+    </div>
+    
+    <h2 class="auth-title">Create your account</h2>
+    <p class="auth-subtitle">Join AgileAI in seconds</p>
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <div class="mb-3">
+        <label for="name" class="form-label">Full Name</label>
+        <input type="text" class="form-control" id="name" name="name"
+               placeholder="John Doe" required />
+      </div>
+
+      <div class="mb-3">
+        <label for="email" class="form-label">Email address</label>
+        <input type="email" class="form-control" id="email" name="email"
+               placeholder="you@example.com" required />
+      </div>
+
+      <div class="mb-4">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" class="form-control" id="password" name="password"
+               placeholder="••••••••" required />
+      </div>
+
+      <label class="form-label">I am a...</label>
+      <div class="role-selector">
+        <div class="role-card selected" id="card-manager" onclick="selectRole('manager')">
+          <i class="bi bi-briefcase-fill"></i>
+          <span>Manager</span>
+        </div>
+        <div class="role-card" id="card-employee" onclick="selectRole('employee')">
+          <i class="bi bi-person-fill"></i>
+          <span>Employee</span>
+        </div>
+      </div>
+      
+      <input type="hidden" name="role" id="role-input" value="manager">
+      <input type="hidden" name="action" id="action-input" value="create_company">
+
+      <div class="mb-4" id="companyNameGroup">
+        <label for="company_name" class="form-label">Company Name</label>
+        <input type="text" class="form-control" id="company_name"
+               name="company_name" placeholder="Acme Corp" />
+      </div>
+
+      <div class="mb-4 d-none" id="companyCodeGroup">
+        <label for="company_code" class="form-label">Company Code</label>
+        <input type="text" class="form-control" id="company_code"
+               name="company_code" placeholder="Enter company code to join" />
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 py-2">Create Account</button>
+    </form>
+
+    <div class="login-link">
+      Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function selectRole(role) {
+    document.getElementById('card-manager').classList.remove('selected');
+    document.getElementById('card-employee').classList.remove('selected');
+    
+    document.getElementById('card-' + role).classList.add('selected');
+    document.getElementById('role-input').value = role;
+    
+    if (role === 'manager') {
+      document.getElementById('action-input').value = 'create_company';
+      document.getElementById('companyNameGroup').classList.remove('d-none');
+      document.getElementById('companyCodeGroup').classList.add('d-none');
+    } else {
+      document.getElementById('action-input').value = 'join_company';
+      document.getElementById('companyNameGroup').classList.add('d-none');
+      document.getElementById('companyCodeGroup').classList.remove('d-none');
+    }
+  }
+</script>
+{% endblock %}

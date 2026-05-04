@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}My Tasks — AgileAI{% endblock %}
+
+{% block styles %}
+<style>
+  .filter-tabs {
+    display: inline-flex;
+    gap: 4px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 1.5rem;
+  }
+  
+  .filter-tab {
+    padding: 7px 18px;
+    border-radius: 8px;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    background: transparent;
+    text-decoration: none;
+    transition: 0.15s ease;
+  }
+  
+  .filter-tab:hover {
+    color: var(--primary);
+  }
+  
+  .filter-tab.active {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 2px 8px rgba(91,94,244,0.25);
+  }
+  
+  .days-left-red { color: var(--accent-4); font-weight: 600; display: flex; align-items: center; gap: 4px; }
+  .days-left-orange { color: var(--accent-2); font-weight: 600; }
+  .days-left-normal { color: var(--text-secondary); }
+  
+  .task-link {
+    font-family: var(--font-body);
+    font-weight: 600;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+  
+  .task-link:hover {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+  
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    text-align: center;
+  }
+  
+  .empty-icon {
+    font-size: 3rem;
+    color: var(--border-hover);
+    margin-bottom: 1rem;
+  }
+  
+  .empty-title {
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">My Tasks</h1>
+  </div>
+</div>
+
+<!-- Filter Tabs -->
+<div class="filter-tabs">
+  {% set filters = [('all','All'),('pending','Pending'),('in_progress','In Progress'),('completed','Completed')] %}
+  {% for val, label in filters %}
+    <a href="{{ url_for('emp_tasks.my_tasks', status=val) }}"
+       class="filter-tab {% if current_filter == val %}active{% endif %}"
+       data-status="{{ val }}">
+      {{ label }}
+    </a>
+  {% endfor %}
+</div>
+
+{% if tasks %}
+<div class="card p-0">
+  <div class="table-container" style="border: none;">
+    <table>
+      <thead>
+        <tr>
+          <th style="padding-left: 1.5rem;">Task Name</th>
+          <th>Difficulty</th>
+          <th>Deadline</th>
+          <th>Status</th>
+          <th>Days Left</th>
+          <th class="text-end" style="padding-right: 1.5rem;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tasks %}
+        <tr>
+          <td style="padding-left: 1.5rem;">
+            <a href="{{ url_for('emp_tasks.detail', task_id=t.id) }}" class="task-link">{{ t.title }}</a>
+          </td>
+          <td><span class="badge-pill badge-{{ t.difficulty or 'medium' }}">{{ (t.difficulty or 'medium')|title }}</span></td>
+          <td>
+            {% if t.deadline %}
+              {{ t.deadline.strftime('%b %d, %Y') }}
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+          <td><span class="badge-pill badge-{{ t.status }}">{{ t.status|replace('_',' ')|title }}</span></td>
+          <td>
+            {% if t.deadline %}
+              {% set delta = (t.deadline - now).days if now else 0 %}
+              <span class="{% if delta < 0 %}days-left-red{% elif delta < 2 %}days-left-orange{% else %}days-left-normal{% endif %}">
+                {% if delta < 0 %}<i class="bi bi-exclamation-circle"></i> Overdue{% else %}{{ delta }}d left{% endif %}
+              </span>
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+          <td class="text-end" style="padding-right: 1.5rem;">
+            <a href="{{ url_for('emp_tasks.detail', task_id=t.id) }}" class="btn btn-primary py-1 px-3" style="font-size: 0.75rem; padding-top: 6px; padding-bottom: 6px;">View & Update</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <i class="bi bi-clipboard2-check empty-icon"></i>
+    <h3 class="empty-title text-main fw-bold">No tasks found</h3>
+    <p class="text-muted" style="font-size: 0.875rem;">You don't have any tasks matching this filter.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
